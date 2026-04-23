@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:integration": "tsx --env-file=.env.local scripts/integration-search.ts"
+    "test:integration": "tsx --env-file=.env.local scripts/integration-search.ts",
+    "test:integration:rerank": "tsx --env-file=.env.local scripts/integration-rerank.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",

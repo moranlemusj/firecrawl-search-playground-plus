@@ -1,6 +1,6 @@
 "use client";
 
-import type { Dispatch, SetStateAction } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 import {
   ImageResultCard,
   NewsResultCard,
@@ -17,9 +17,15 @@ export type ResultsListProps = {
   data: SearchActionData;
   snapshot: SearchFormState;
   setState: Dispatch<SetStateAction<SearchFormState>>;
+  webOverride?: ReactNode;
 };
 
-export function ResultsList({ data, snapshot, setState }: ResultsListProps) {
+export function ResultsList({
+  data,
+  snapshot,
+  setState,
+  webOverride,
+}: ResultsListProps) {
   const chips = chipsFromState(snapshot);
   const webCount = data.results.web?.length ?? 0;
   const newsCount = data.results.news?.length ?? 0;
@@ -46,14 +52,18 @@ export function ResultsList({ data, snapshot, setState }: ResultsListProps) {
         </div>
       )}
 
-      {webCount > 0 && (
-        <Section title={`Web · ${webCount}`}>
-          <div className="space-y-2">
-            {data.results.web!.map((r, i) => (
-              <WebResultCard key={`${i}-${r.url}`} result={r} />
-            ))}
-          </div>
-        </Section>
+      {webOverride !== undefined ? (
+        webOverride
+      ) : (
+        webCount > 0 && (
+          <Section title={`Web · ${webCount}`}>
+            <div className="space-y-2">
+              {data.results.web!.map((r, i) => (
+                <WebResultCard key={`${i}-${r.url}`} result={r} />
+              ))}
+            </div>
+          </Section>
+        )
       )}
 
       {newsCount > 0 && (

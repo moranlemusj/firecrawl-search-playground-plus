@@ -1,0 +1,156 @@
+"use client";
+
+import {
+  colorForOriginalPosition,
+  movementSummary,
+  scoreColor,
+  type MovementSummary,
+} from "@/lib/rerank/utils";
+import type { RerankItem } from "@/lib/rerank/cohere";
+import type { WebResult } from "@/lib/types";
+
+export type RerankComparisonProps = {
+  original: WebResult[];
+  reranked: RerankItem[];
+  rerankTimingMs: number;
+};
+
+export function RerankComparison({
+  original,
+  reranked,
+  rerankTimingMs,
+}: RerankComparisonProps) {
+  const summary = movementSummary(original, reranked);
+
+  return (
+    <div className="space-y-3">
+      <SummaryBar summary={summary} timingMs={rerankTimingMs} />
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <Column title="Firecrawl (default order)">
+          {original.map((r, i) => (
+            <RerankCard
+              key={`o-${i}-${r.url}`}
+              result={r}
+              originalPosition={i}
+            />
+          ))}
+        </Column>
+        <Column title="Cohere Rerank">
+          {reranked.map((item, i) => {
+            const r = original[item.index];
+            if (!r) return null;
+            return (
+              <RerankCard
+                key={`r-${i}-${r.url}`}
+                result={r}
+                originalPosition={item.index}
+                relevanceScore={item.relevanceScore}
+              />
+            );
+          })}
+        </Column>
+      </div>
+    </div>
+  );
+}
+
+function Column({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="min-w-0 space-y-2">
+      <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        {title}
+      </h2>
+      <div className="space-y-2">{children}</div>
+    </section>
+  );
+}
+
+function SummaryBar({
+  summary,
+  timingMs,
+}: {
+  summary: MovementSummary;
+  timingMs: number;
+}) {
+  return (
+    <div className="rounded-lg border bg-card p-3 text-sm">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span className="text-muted-foreground">
+          <strong className="text-emerald-600 tabular-nums">
+            {summary.movedUp}
+          </strong>{" "}
+          moved up
+        </span>
+        <span className="text-muted-foreground">
+          <strong className="text-rose-600 tabular-nums">
+            {summary.movedDown}
+          </strong>{" "}
+          moved down
+        </span>
+        <span className="text-muted-foreground">
+          <strong className="text-foreground tabular-nums">
+            {summary.unchanged}
+          </strong>{" "}
+          unchanged
+        </span>
+        <span className="text-muted-foreground">
+          avg delta:{" "}
+          <strong className="text-foreground tabular-nums">
+            {summary.avgDelta.toFixed(2)}
+          </strong>
+        </span>
+        <span className="ml-auto text-muted-foreground tabular-nums">
+          +{timingMs}ms rerank
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function RerankCard({
+  result,
+  originalPosition,
+  relevanceScore,
+}: {
+  result: WebResult;
+  originalPosition: number;
+  relevanceScore?: number;
+}) {
+  const color = colorForOriginalPosition(originalPosition);
+  return (
+    <article className="flex items-start gap-3 rounded-lg border bg-card p-4">
+      <span
+        className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-medium tabular-nums ${color}`}
+        aria-label={`Firecrawl position ${originalPosition + 1}`}
+      >
+        {originalPosition + 1}
+      </span>
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <a
+            href={result.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="truncate font-medium text-foreground hover:underline"
+          >
+            {result.title ?? result.url}
+          </a>
+          {relevanceScore !== undefined && (
+            <span
+              className={`shrink-0 text-xs font-medium tabular-nums ${scoreColor(relevanceScore)}`}
+              aria-label={`Cohere relevance score ${relevanceScore.toFixed(3)}`}
+            >
+              {relevanceScore.toFixed(3)}
+            </span>
+          )}
+        </div>
+        <div className="truncate text-xs text-muted-foreground">{result.url}</div>
+        {result.description && (
+          <p className="line-clamp-2 text-sm text-muted-foreground">
+            {result.description}
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}

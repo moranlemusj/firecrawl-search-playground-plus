@@ -3,7 +3,9 @@
 import { useState, useTransition } from "react";
 import { SearchForm } from "@/components/search-form";
 import { ResultsList } from "@/components/results-list";
+import { RerankComparison } from "@/components/rerank-comparison";
 import { searchAction } from "@/app/actions/search";
+import { rerankAction, type RerankActionData } from "@/app/actions/rerank";
 import { buildRawBody } from "@/lib/firecrawl";
 import { defaultFormState, type SearchActionData, type SearchFormState } from "@/lib/types";
 
@@ -11,9 +13,14 @@ type ResultState =
   | { ok: true; data: SearchActionData }
   | { ok: false; error: string };
 
+type RerankState =
+  | { ok: true; data: RerankActionData }
+  | { ok: false; error: string };
+
 export function Playground() {
   const [state, setState] = useState<SearchFormState>(() => defaultFormState());
   const [result, setResult] = useState<ResultState | null>(null);
+  const [rerankResult, setRerankResult] = useState<RerankState | null>(null);
   const [snapshot, setSnapshot] = useState<SearchFormState | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -23,6 +30,14 @@ export function Playground() {
       const res = await searchAction(submitState);
       setResult(res);
       setSnapshot(submitState);
+
+      if (res.ok && submitState.rerank) {
+        const webResults = res.data.results.web ?? [];
+        const rr = await rerankAction(submitState.query, webResults);
+        setRerankResult(rr);
+      } else {
+        setRerankResult(null);
+      }
     });
   };
 
@@ -44,6 +59,7 @@ export function Playground() {
         <DebugPanel title="Request body (live)" body={rawBody} />
         <ResultsArea
           result={result}
+          rerankResult={rerankResult}
           snapshot={snapshot}
           setState={setState}
           isPending={isPending}
@@ -66,11 +82,13 @@ function DebugPanel({ title, body }: { title: string; body: unknown }) {
 
 function ResultsArea({
   result,
+  rerankResult,
   snapshot,
   setState,
   isPending,
 }: {
   result: ResultState | null;
+  rerankResult: RerankState | null;
   snapshot: SearchFormState | null;
   setState: React.Dispatch<React.SetStateAction<SearchFormState>>;
   isPending: boolean;
@@ -93,5 +111,40 @@ function ResultsArea({
 
   if (!snapshot) return null;
 
-  return <ResultsList data={result.data} snapshot={snapshot} setState={setState} />;
+  const webResults = result.data.results.web ?? [];
+  const showRerank = snapshot.rerank && webResults.length > 0;
+
+  let webOverride: React.ReactNode | undefined;
+  if (showRerank) {
+    if (!rerankResult) {
+      webOverride = (
+        <div className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">
+          Reranking…
+        </div>
+      );
+    } else if (!rerankResult.ok) {
+      webOverride = (
+        <div className="rounded-lg border border-destructive/50 bg-destructive/5 p-4 text-sm text-destructive">
+          Rerank failed: {rerankResult.error}
+        </div>
+      );
+    } else {
+      webOverride = (
+        <RerankComparison
+          original={webResults}
+          reranked={rerankResult.data.reranked}
+          rerankTimingMs={rerankResult.data.timingMs}
+        />
+      );
+    }
+  }
+
+  return (
+    <ResultsList
+      data={result.data}
+      snapshot={snapshot}
+      setState={setState}
+      webOverride={webOverride}
+    />
+  );
 }
