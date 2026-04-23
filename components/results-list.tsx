@@ -15,18 +15,20 @@ import type { SearchActionData, SearchFormState } from "@/lib/types";
 
 export type ResultsListProps = {
   data: SearchActionData;
-  snapshot: SearchFormState;
+  formState: SearchFormState;
   setState: Dispatch<SetStateAction<SearchFormState>>;
   webOverride?: ReactNode;
+  newsOverride?: ReactNode;
 };
 
 export function ResultsList({
   data,
-  snapshot,
+  formState,
   setState,
   webOverride,
+  newsOverride,
 }: ResultsListProps) {
-  const chips = chipsFromState(snapshot);
+  const chips = chipsFromState(formState);
   const webCount = data.results.web?.length ?? 0;
   const newsCount = data.results.news?.length ?? 0;
   const imgCount = data.results.images?.length ?? 0;
@@ -66,14 +68,18 @@ export function ResultsList({
         )
       )}
 
-      {newsCount > 0 && (
-        <Section title={`News · ${newsCount}`}>
-          <div className="space-y-2">
-            {data.results.news!.map((r, i) => (
-              <NewsResultCard key={`${i}-${r.url ?? "n"}`} result={r} />
-            ))}
-          </div>
-        </Section>
+      {newsOverride !== undefined ? (
+        newsOverride
+      ) : (
+        newsCount > 0 && (
+          <Section title={`News · ${newsCount}`}>
+            <div className="space-y-2">
+              {data.results.news!.map((r, i) => (
+                <NewsResultCard key={`${i}-${r.url ?? "n"}`} result={r} />
+              ))}
+            </div>
+          </Section>
+        )
       )}
 
       {imgCount > 0 && (

@@ -1,14 +1,20 @@
-import type { WebResult } from "../types";
+import type { NewsResult, WebResult } from "../types";
 import type { RerankItem } from "./cohere";
 
 export const RERANK_MARKDOWN_SLICE = 500;
 
 export function buildRerankText(result: WebResult): string {
-  const parts = [result.title ?? "", result.description ?? ""];
+  const parts = [result.url, result.title ?? "", result.description ?? ""];
   if (result.markdown) {
     parts.push(result.markdown.slice(0, RERANK_MARKDOWN_SLICE));
   }
   return parts.filter((p) => p.length > 0).join("\n");
+}
+
+export function buildRerankTextForNews(result: NewsResult): string {
+  return [result.url ?? "", result.title ?? "", result.snippet ?? ""]
+    .filter((p) => p.length > 0)
+    .join("\n");
 }
 
 export type MovementSummary = {
@@ -19,7 +25,7 @@ export type MovementSummary = {
 };
 
 export function movementSummary(
-  original: WebResult[],
+  original: readonly unknown[],
   reranked: RerankItem[],
 ): MovementSummary {
   const newPositionByOriginal = new Map<number, number>();

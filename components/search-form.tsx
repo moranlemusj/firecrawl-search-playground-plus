@@ -324,7 +324,7 @@ export function SearchForm({
           label="Rerank (Cohere)"
           checked={state.rerank}
           onChange={(v) => update("rerank", v)}
-          hint="Side-by-side A/B with Cohere's order"
+          hint="Side-by-side A/B with Cohere's order. Applies to web and news; images are skipped (no text signal)."
         />
         <ToggleRow
           label="Semantic cache"

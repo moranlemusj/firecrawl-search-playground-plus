@@ -7,41 +7,48 @@ import {
   type MovementSummary,
 } from "@/lib/rerank/utils";
 import type { RerankItem } from "@/lib/rerank/cohere";
-import type { WebResult } from "@/lib/types";
+
+export type RerankDisplayResult = {
+  url?: string;
+  title?: string;
+  description?: string;
+};
 
 export type RerankComparisonProps = {
-  original: WebResult[];
+  original: RerankDisplayResult[];
   reranked: RerankItem[];
   rerankTimingMs: number;
+  label?: string;
 };
 
 export function RerankComparison({
   original,
   reranked,
   rerankTimingMs,
+  label,
 }: RerankComparisonProps) {
   const summary = movementSummary(original, reranked);
 
   return (
     <div className="space-y-3">
-      <SummaryBar summary={summary} timingMs={rerankTimingMs} />
+      <SummaryBar summary={summary} timingMs={rerankTimingMs} label={label} />
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <Column title="Firecrawl (default order)">
+        <Column title={`Firecrawl${label ? ` · ${label}` : ""} (default order)`}>
           {original.map((r, i) => (
             <RerankCard
-              key={`o-${i}-${r.url}`}
+              key={`o-${i}-${r.url ?? ""}`}
               result={r}
               originalPosition={i}
             />
           ))}
         </Column>
-        <Column title="Cohere Rerank">
+        <Column title={`Cohere Rerank${label ? ` · ${label}` : ""}`}>
           {reranked.map((item, i) => {
             const r = original[item.index];
             if (!r) return null;
             return (
               <RerankCard
-                key={`r-${i}-${r.url}`}
+                key={`r-${i}-${r.url ?? ""}`}
                 result={r}
                 originalPosition={item.index}
                 relevanceScore={item.relevanceScore}
@@ -68,13 +75,20 @@ function Column({ title, children }: { title: string; children: React.ReactNode 
 function SummaryBar({
   summary,
   timingMs,
+  label,
 }: {
   summary: MovementSummary;
   timingMs: number;
+  label?: string;
 }) {
   return (
     <div className="rounded-lg border bg-card p-3 text-sm">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        {label && (
+          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            {label}
+          </span>
+        )}
         <span className="text-muted-foreground">
           <strong className="text-emerald-600 tabular-nums">
             {summary.movedUp}
@@ -112,7 +126,7 @@ function RerankCard({
   originalPosition,
   relevanceScore,
 }: {
-  result: WebResult;
+  result: RerankDisplayResult;
   originalPosition: number;
   relevanceScore?: number;
 }) {

@@ -17,18 +17,24 @@ const web = (overrides: Partial<WebResult> = {}): WebResult => ({
 });
 
 describe("buildRerankText", () => {
-  test("title + description joined by newline", () => {
-    expect(buildRerankText(web())).toBe("Example\nExample description");
+  test("url + title + description joined by newlines (url first for domain match)", () => {
+    expect(buildRerankText(web())).toBe(
+      "https://example.com\nExample\nExample description",
+    );
   });
   test("appends first N chars of markdown when present", () => {
     const long = "x".repeat(800);
     const out = buildRerankText(web({ markdown: long }));
-    expect(out).toBe(`Example\nExample description\n${"x".repeat(RERANK_MARKDOWN_SLICE)}`);
+    expect(out).toBe(
+      `https://example.com\nExample\nExample description\n${"x".repeat(RERANK_MARKDOWN_SLICE)}`,
+    );
   });
   test("omits empty fields (no leading/trailing/double newlines)", () => {
-    expect(buildRerankText(web({ title: undefined, description: undefined, markdown: "body" }))).toBe(
-      "body",
-    );
+    expect(
+      buildRerankText(
+        web({ url: "", title: undefined, description: undefined, markdown: "body" }),
+      ),
+    ).toBe("body");
   });
 });
 

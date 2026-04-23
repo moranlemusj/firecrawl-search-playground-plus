@@ -1,8 +1,7 @@
 "use server";
 
 import { rerank, type RerankItem } from "@/lib/rerank/cohere";
-import { buildRerankText } from "@/lib/rerank/utils";
-import type { ActionResult, WebResult } from "@/lib/types";
+import type { ActionResult } from "@/lib/types";
 
 export type RerankActionData = {
   reranked: RerankItem[];
@@ -11,13 +10,12 @@ export type RerankActionData = {
 
 export async function rerankAction(
   query: string,
-  results: WebResult[],
+  docs: string[],
 ): Promise<ActionResult<RerankActionData>> {
-  if (!results.length) {
+  if (!docs.length) {
     return { ok: true, data: { reranked: [], timingMs: 0 } };
   }
 
-  const docs = results.map(buildRerankText);
   const start = performance.now();
   const res = await rerank(query, docs);
   const timingMs = Math.round(performance.now() - start);
