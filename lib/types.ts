@@ -20,6 +20,7 @@ export type SearchFormState = {
   location: string;
   country: string;
   scrape: boolean;
+  rerankUsesScraped: boolean;
   rerank: boolean;
   cache: boolean;
   cacheThreshold: number;
@@ -35,9 +36,10 @@ export const defaultFormState = (): SearchFormState => ({
   location: "",
   country: "",
   scrape: false,
-  rerank: false,
-  cache: false,
-  cacheThreshold: 0.9,
+  rerankUsesScraped: true,
+  rerank: true,
+  cache: true,
+  cacheThreshold: 0.8,
 });
 
 export type ScrapeOptions = {

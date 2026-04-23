@@ -19,6 +19,7 @@ export type ResultsListProps = {
   setState: Dispatch<SetStateAction<SearchFormState>>;
   webOverride?: ReactNode;
   newsOverride?: ReactNode;
+  fromCache?: boolean;
 };
 
 export function ResultsList({
@@ -27,6 +28,7 @@ export function ResultsList({
   setState,
   webOverride,
   newsOverride,
+  fromCache,
 }: ResultsListProps) {
   const chips = chipsFromState(formState);
   const webCount = data.results.web?.length ?? 0;
@@ -46,6 +48,7 @@ export function ResultsList({
         creditsUsed={data.creditsUsed}
         chips={chips}
         onRemoveChip={handleRemoveChip}
+        fromCache={fromCache}
       />
 
       {webCount === 0 && newsCount === 0 && imgCount === 0 && (
@@ -106,6 +109,7 @@ type HeaderProps = {
   creditsUsed?: number;
   chips: ChipDescriptor[];
   onRemoveChip: (id: string) => void;
+  fromCache?: boolean;
 };
 
 function ResultsHeader({
@@ -116,6 +120,7 @@ function ResultsHeader({
   creditsUsed,
   chips,
   onRemoveChip,
+  fromCache,
 }: HeaderProps) {
   return (
     <div className="rounded-lg border bg-card p-3 text-sm">
@@ -132,6 +137,11 @@ function ResultsHeader({
         {creditsUsed !== undefined && (
           <span className="text-muted-foreground tabular-nums">
             {creditsUsed} credits
+          </span>
+        )}
+        {fromCache && (
+          <span className="inline-flex items-center rounded-full border border-sky-300 bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-900 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-200">
+            from cache
           </span>
         )}
         {chips.length > 0 && (

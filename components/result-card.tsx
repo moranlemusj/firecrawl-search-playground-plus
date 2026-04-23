@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getDomain, truncateMarkdown } from "@/lib/results-utils";
+import { getDomain } from "@/lib/results-utils";
 import type { ImageResult, NewsResult, WebResult } from "@/lib/types";
 
 function PositionBadge({ position }: { position?: number }) {
@@ -45,22 +45,17 @@ export function WebResultCard({ result }: { result: WebResult }) {
         )}
         {hasMarkdown && (
           <div className="pt-2">
-            {!expanded && (
-              <p className="rounded bg-muted/50 p-2 text-xs leading-relaxed text-muted-foreground">
-                {truncateMarkdown(result.markdown ?? "", 200)}
-              </p>
-            )}
             {expanded && (
-              <pre className="max-h-72 overflow-y-auto rounded bg-muted/50 p-2 text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">
+              <pre className="mb-1 max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded bg-muted/50 p-2 text-xs leading-relaxed text-muted-foreground">
                 {result.markdown}
               </pre>
             )}
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
-              className="mt-1 text-xs text-foreground underline-offset-2 hover:underline"
+              className="text-xs text-foreground underline-offset-2 hover:underline"
             >
-              {expanded ? "Show less" : "Show more"}
+              {expanded ? "Show less" : "Show scraped content"}
             </button>
           </div>
         )}

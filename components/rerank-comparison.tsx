@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   colorForOriginalPosition,
   movementSummary,
@@ -12,6 +13,7 @@ export type RerankDisplayResult = {
   url?: string;
   title?: string;
   description?: string;
+  markdown?: string;
 };
 
 export type RerankComparisonProps = {
@@ -130,9 +132,22 @@ function RerankCard({
   originalPosition: number;
   relevanceScore?: number;
 }) {
+  const [expanded, setExpanded] = useState(false);
   const color = colorForOriginalPosition(originalPosition);
+  const hasMarkdown = Boolean(result.markdown);
+
+  const onCardClick = (e: React.MouseEvent) => {
+    if (!hasMarkdown) return;
+    const target = e.target as HTMLElement;
+    if (target.closest("a")) return;
+    setExpanded((v) => !v);
+  };
+
   return (
-    <article className="flex items-start gap-3 rounded-lg border bg-card p-4">
+    <article
+      onClick={onCardClick}
+      className={`flex items-start gap-3 rounded-lg border bg-card p-4 ${hasMarkdown ? "cursor-pointer hover:bg-muted/30" : ""}`}
+    >
       <span
         className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-medium tabular-nums ${color}`}
         aria-label={`Firecrawl position ${originalPosition + 1}`}
@@ -163,6 +178,18 @@ function RerankCard({
           <p className="line-clamp-2 text-sm text-muted-foreground">
             {result.description}
           </p>
+        )}
+        {hasMarkdown && (
+          <div className="pt-1">
+            {expanded && (
+              <pre className="mb-1 max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded bg-muted/50 p-2 text-xs leading-relaxed text-muted-foreground">
+                {result.markdown}
+              </pre>
+            )}
+            <span className="text-xs text-muted-foreground">
+              {expanded ? "Click to collapse" : "Click to expand scraped content"}
+            </span>
+          </div>
         )}
       </div>
     </article>

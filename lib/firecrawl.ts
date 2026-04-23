@@ -1,3 +1,4 @@
+import { apiCall } from "./api-call";
 import type {
   ActionResult,
   FirecrawlSearchResponse,
@@ -60,9 +61,6 @@ export async function searchFirecrawl(
   state: SearchFormState,
   apiKey: string | undefined = process.env.FIRECRAWL_API_KEY,
 ): Promise<ActionResult<SearchActionData>> {
-  if (!apiKey) {
-    return { ok: false, error: "FIRECRAWL_API_KEY is not set" };
-  }
   if (!state.query.trim()) {
     return { ok: false, error: "Query is required" };
   }
@@ -70,46 +68,29 @@ export async function searchFirecrawl(
   const body = buildRawBody(state);
   const start = performance.now();
 
-  try {
-    const res = await fetch(FIRECRAWL_SEARCH_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(60_000),
-    });
-
-    const timingMs = Math.round(performance.now() - start);
-
-    if (!res.ok) {
-      const text = await res.text().catch(() => "");
+  const res = await apiCall<SearchActionData>({
+    url: FIRECRAWL_SEARCH_URL,
+    apiKey,
+    missingKeyError: "FIRECRAWL_API_KEY is not set",
+    errorPrefix: "Firecrawl",
+    timeoutMs: 60_000,
+    body,
+    parse: (json) => {
+      const typed = json as FirecrawlSearchResponse;
+      if (!typed.success) {
+        return { ok: false, error: "Firecrawl returned success=false" };
+      }
       return {
-        ok: false,
-        error: `Firecrawl HTTP ${res.status}: ${text.slice(0, 300) || res.statusText}`,
+        ok: true,
+        data: {
+          results: typed.data,
+          timingMs: Math.round(performance.now() - start),
+          rawRequestBody: body,
+          creditsUsed: typed.creditsUsed,
+        },
       };
-    }
+    },
+  });
 
-    const json = (await res.json()) as FirecrawlSearchResponse;
-
-    if (!json.success) {
-      return { ok: false, error: "Firecrawl returned success=false" };
-    }
-
-    return {
-      ok: true,
-      data: {
-        results: json.data,
-        timingMs,
-        rawRequestBody: body,
-        creditsUsed: json.creditsUsed,
-      },
-    };
-  } catch (err) {
-    return {
-      ok: false,
-      error: err instanceof Error ? err.message : "Unknown fetch error",
-    };
-  }
+  return res;
 }

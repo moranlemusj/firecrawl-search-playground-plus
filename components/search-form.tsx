@@ -2,6 +2,7 @@
 
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import { Button } from "@/components/ui/button";
+import { CacheIndicator } from "@/components/cache-indicator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -318,8 +319,17 @@ export function SearchForm({
           label="Scrape content"
           checked={state.scrape}
           onChange={(v) => update("scrape", v)}
-          hint="Include page markdown on each result"
+          hint="Include page markdown on each result (slow — Firecrawl scrapes every page)"
         />
+        {state.scrape && (
+          <label className="ml-6 flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+            <Checkbox
+              checked={state.rerankUsesScraped}
+              onCheckedChange={(c) => update("rerankUsesScraped", Boolean(c))}
+            />
+            Feed scraped markdown into rerank text
+          </label>
+        )}
         <ToggleRow
           label="Rerank (Cohere)"
           checked={state.rerank}
@@ -377,6 +387,8 @@ export function SearchForm({
           "Run search"
         )}
       </Button>
+
+      <CacheIndicator />
     </form>
   );
 }

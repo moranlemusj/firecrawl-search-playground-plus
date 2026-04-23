@@ -71,18 +71,21 @@ describe("timeFilterLabel", () => {
 });
 
 describe("chipsFromState", () => {
-  test("default state produces no chips", () => {
-    expect(chipsFromState(defaultFormState())).toEqual([]);
-  });
-  test("non-default sources surface as chips", () => {
-    expect(chipsFromState(base({ sources: ["web", "news"] }))).toEqual([
-      { id: "source:web", label: "Web" },
-      { id: "source:news", label: "News" },
+  test("default state surfaces rerank + cache chips (both on by default)", () => {
+    expect(chipsFromState(defaultFormState()).map((c) => c.id)).toEqual([
+      "rerank",
+      "cache",
     ]);
   });
+  test("non-default sources surface as chips", () => {
+    expect(chipsFromState(base({ sources: ["web", "news"] })).map((c) => c.id))
+      .toEqual(["source:web", "source:news", "rerank", "cache"]);
+  });
   test("only-news (no web) still surfaces a chip", () => {
-    expect(chipsFromState(base({ sources: ["news"] }))).toEqual([
-      { id: "source:news", label: "News" },
+    expect(chipsFromState(base({ sources: ["news"] })).map((c) => c.id)).toEqual([
+      "source:news",
+      "rerank",
+      "cache",
     ]);
   });
   test("categories, time filter, toggles all surface", () => {

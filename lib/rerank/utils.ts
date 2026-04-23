@@ -3,9 +3,12 @@ import type { RerankItem } from "./cohere";
 
 export const RERANK_MARKDOWN_SLICE = 500;
 
-export function buildRerankText(result: WebResult): string {
+export function buildRerankText(
+  result: WebResult,
+  includeMarkdown = true,
+): string {
   const parts = [result.url, result.title ?? "", result.description ?? ""];
-  if (result.markdown) {
+  if (includeMarkdown && result.markdown) {
     parts.push(result.markdown.slice(0, RERANK_MARKDOWN_SLICE));
   }
   return parts.filter((p) => p.length > 0).join("\n");
