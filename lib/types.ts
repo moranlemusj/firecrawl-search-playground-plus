@@ -3,6 +3,8 @@ export type CategoryType = "github" | "research" | "pdf";
 
 export type TimePreset = "h" | "d" | "w" | "m" | "y";
 
+export type TimeSelectValue = "any" | TimePreset | "custom";
+
 export type TimeFilter =
   | { kind: "any" }
   | { kind: "preset"; value: TimePreset }
