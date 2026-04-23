@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { SearchForm } from "@/components/search-form";
+import { ResultsList } from "@/components/results-list";
 import { searchAction } from "@/app/actions/search";
 import { buildRawBody } from "@/lib/firecrawl";
 import { defaultFormState, type SearchActionData, type SearchFormState } from "@/lib/types";
@@ -13,12 +14,15 @@ type ResultState =
 export function Playground() {
   const [state, setState] = useState<SearchFormState>(() => defaultFormState());
   const [result, setResult] = useState<ResultState | null>(null);
+  const [snapshot, setSnapshot] = useState<SearchFormState | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const onSubmit = () => {
+    const submitState = state;
     startTransition(async () => {
-      const res = await searchAction(state);
+      const res = await searchAction(submitState);
       setResult(res);
+      setSnapshot(submitState);
     });
   };
 
@@ -38,7 +42,12 @@ export function Playground() {
 
       <section className="space-y-4">
         <DebugPanel title="Request body (live)" body={rawBody} />
-        <ResultsPanel result={result} isPending={isPending} />
+        <ResultsArea
+          result={result}
+          snapshot={snapshot}
+          setState={setState}
+          isPending={isPending}
+        />
       </section>
     </main>
   );
@@ -55,19 +64,21 @@ function DebugPanel({ title, body }: { title: string; body: unknown }) {
   );
 }
 
-function ResultsPanel({
+function ResultsArea({
   result,
+  snapshot,
+  setState,
   isPending,
 }: {
   result: ResultState | null;
+  snapshot: SearchFormState | null;
+  setState: React.Dispatch<React.SetStateAction<SearchFormState>>;
   isPending: boolean;
 }) {
   if (!result) {
     return (
       <div className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">
-        {isPending
-          ? "Running…"
-          : "Run a search to see results. The results panel shows the raw API response as JSON for now — Phase 4 adds the real list."}
+        {isPending ? "Running…" : "Run a search to see results."}
       </div>
     );
   }
@@ -80,36 +91,7 @@ function ResultsPanel({
     );
   }
 
-  const { data } = result;
-  const webCount = data.results.web?.length ?? 0;
-  const newsCount = data.results.news?.length ?? 0;
-  const imgCount = data.results.images?.length ?? 0;
+  if (!snapshot) return null;
 
-  return (
-    <div className="space-y-3">
-      <div className="rounded-lg border bg-card p-4 text-sm">
-        <div className="flex flex-wrap gap-4 text-muted-foreground">
-          <span>
-            <strong className="text-foreground">{webCount}</strong> web
-          </span>
-          <span>
-            <strong className="text-foreground">{newsCount}</strong> news
-          </span>
-          <span>
-            <strong className="text-foreground">{imgCount}</strong> images
-          </span>
-          <span>
-            <strong className="text-foreground">{data.timingMs}ms</strong>
-          </span>
-          {data.creditsUsed !== undefined && (
-            <span>
-              <strong className="text-foreground">{data.creditsUsed}</strong>{" "}
-              credits
-            </span>
-          )}
-        </div>
-      </div>
-      <DebugPanel title="Raw response data" body={data.results} />
-    </div>
-  );
+  return <ResultsList data={result.data} snapshot={snapshot} setState={setState} />;
 }

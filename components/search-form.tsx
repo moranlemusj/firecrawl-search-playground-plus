@@ -14,6 +14,14 @@ import {
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
+import {
+  CATEGORY_LABELS,
+  CATEGORY_ORDER,
+  SOURCE_LABELS,
+  SOURCE_ORDER,
+  TIME_PRESET_LABELS,
+  TIME_PRESET_ORDER,
+} from "@/lib/labels";
 import type {
   CategoryType,
   SearchFormState,
@@ -50,25 +58,19 @@ const COUNTRIES: Array<{ code: string; name: string }> = [
 
 const TIME_OPTIONS: Array<{ value: TimeSelectValue; label: string }> = [
   { value: "any", label: "Any time" },
-  { value: "h", label: "Past hour" },
-  { value: "d", label: "Past 24h" },
-  { value: "w", label: "Past week" },
-  { value: "m", label: "Past month" },
-  { value: "y", label: "Past year" },
+  ...TIME_PRESET_ORDER.map((value) => ({
+    value,
+    label: TIME_PRESET_LABELS[value],
+  })),
   { value: "custom", label: "Custom range" },
 ];
 
-const SOURCES: Array<{ value: Source; label: string }> = [
-  { value: "web", label: "Web" },
-  { value: "news", label: "News" },
-  { value: "images", label: "Images" },
-];
+const SOURCES: Array<{ value: Source; label: string }> = SOURCE_ORDER.map(
+  (value) => ({ value, label: SOURCE_LABELS[value] }),
+);
 
-const CATEGORIES: Array<{ value: CategoryType; label: string }> = [
-  { value: "github", label: "GitHub" },
-  { value: "research", label: "Research" },
-  { value: "pdf", label: "PDF" },
-];
+const CATEGORIES: Array<{ value: CategoryType; label: string }> =
+  CATEGORY_ORDER.map((value) => ({ value, label: CATEGORY_LABELS[value] }));
 
 export function timeFilterToSelectValue(tf: TimeFilter): TimeSelectValue {
   if (tf.kind === "any") return "any";
