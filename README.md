@@ -78,3 +78,6 @@ No build command or output directory overrides needed — the defaults pick up `
 ## License
 
 MIT.
+
+## Contact
+https://www.linkedin.com/in/javier-moran-engineer
