@@ -1,9 +1,7 @@
 # firecrawl-search-relevance-lab
 
-A community companion to Firecrawl's [/search playground](https://firecrawl.dev/playground?endpoint=search) focused on **judging relevance**, not just firing requests. Run a query, compare Firecrawl's default ranking against a Cohere rerank side by side, and hit cached results for paraphrased follow-ups — all in one page.
 
-> **Not the official Firecrawl playground.** The official one lives at [firecrawl.dev/playground](https://firecrawl.dev/playground?endpoint=search) and is the canonical place to configure the API. This app exists to probe result quality: scores, reranked orderings, and a semantic cache that the stock playground reasonably doesn't ship.
-
+> **Not the official Firecrawl playground.** The official one lives at [firecrawl.dev/playground](https://firecrawl.dev/playground?endpoint=search) and is the canonical place to configure the API.
 ## What's in it
 
 - **Search form** with every `/v2/search` parameter (query, sources, categories, time filter, location, country, limit, scrape).
@@ -77,12 +75,6 @@ No build command or output directory overrides needed — the defaults pick up `
 - **Cache**: `localStorage` with `useSyncExternalStore` binding so the "Cache: N queries" widget updates without explicit signal plumbing.
 - **Tests**: vitest for pure-function coverage (snippets, cache store, cosine, chips, form helpers), plus three `tsx`-driven scripts that hit the real APIs.
 
-## Non-goals
-
-- No database, no auth, no user accounts. Each visitor has their own `localStorage` cache.
-- Only `/v2/search`. No `/scrape`, `/map`, or `/crawl`.
-- Cohere only — the rerank and embed adapters live behind a single-call shape, so swapping Voyage or a local cross-encoder is a file-level change, but only one is shipped.
-
 ## License
 
-MIT. Use it, fork it, port the bits you like upstream into `apps/playground` if the Firecrawl team wants them.
+MIT.
